@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Community Infrastructure Assistant</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            color: white;
+            text-align: center;
+        }
+
+        header {
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .section {
+            margin: 40px 20px;
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            width: 200px;
+            transition: 0.3s;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.05);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .card a {
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* 🔴 HEALTH CARD SPECIAL STYLE */
+        .health {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+
+        .health:hover {
+            background: linear-gradient(135deg, #ff4b2b, #ff416c);
+        }
+
+        footer {
+            margin-top: 50px;
+            padding: 20px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🚀 Community Infrastructure Assistant</h1>
+    <p>Report issues via WhatsApp • Smart AI classification • Real-time dashboards</p>
+</header>
+
+<!-- 🚑 HEALTH EMERGENCY DASHBOARD (NEW) -->
+<div class="section">
+    <h2>🚑 Emergency Response</h2>
+
+    <div class="grid">
+        <div class="card health">
+            <a href="/health">
+                <span class="emoji">🚑</span>
+                Health Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Government Dashboards -->
+<div class="section">
+    <h2>🏛 Government Dashboards</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <a href="/dashboard/road">
+                <span class="emoji">🛣</span>
+                Road
+            </a>
+        </div>
+
+        <div class="card">
+            <a href="/dashboard/electricity">
+                <span class="emoji">💡</span>
+                Electricity
+            </a>
+        </div>
+
+        <div class="card">
+            <a href="/dashboard/fire">
+                <span class="emoji">🔥</span>
+                Fire
+            </a>
+        </div>
+
+        <div class="card">
+            <a href="/dashboard/drainage">
+                <span class="emoji">🚰</span>
+                Drainage
+            </a>
+        </div>
+
+        <div class="card">
+            <a href="/dashboard/garbage">
+                <span class="emoji">🗑</span>
+                Garbage
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Volunteer -->
+<div class="section">
+    <h2>🤝 YOUTH FOR SEVA - Dashboard</h2>
+
+    <div class="grid">
+        <div class="card">
+            <a href="/volunteer">
+                <span class="emoji">👷</span>
+                Open Volunteer Panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Map -->
+<div class="section">
+    <h2>🗺 Live Map View</h2>
+
+    <div class="grid">
+        <div class="card">
+            <a href="/map">
+                <span class="emoji">📍</span>
+                View Map Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    💡 Built for Smart Cities | AI-Powered Civic Reporting System
+</footer>
+
+</body>
+</html>
+
+

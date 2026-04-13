@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Map View</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <!-- Marker Cluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+
+    <style>
+        #map {
+            height: 100vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Marker Cluster JS -->
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<script>
+async function loadMap() {
+
+    const res = await fetch('/get_alerts');
+    const alerts = await res.json();
+
+    console.log("📦 Alerts:", alerts);
+
+    // 🌍 Create map (Chennai center)
+    const map = L.map('map').setView([13.0827, 80.2707], 10);
+
+    // 🌍 OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 🔥 Marker Cluster Group
+    const markers = L.markerClusterGroup();
+
+    // 🎨 Category colors
+    const iconColors = {
+        road: "red",
+        electricity: "yellow",
+        garbage: "green",
+        drainage: "blue",
+        fire: "orange"
+    };
+
+    // 📍 Function: get colored icon
+    function getIcon(color) {
+        return new L.Icon({
+            iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-${color}.png`,
+            shadowUrl: "https://unpkg.com/leaflet/dist/images/marker-shadow.png",
+            iconSize: [25, 41],
+            iconAnchor: [12, 41]
+        });
+    }
+
+    // 🌐 FREE Geocoding API
+    async function geocode(location) {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.length > 0) {
+            return {
+                lat: parseFloat(data[0].lat),
+                lon: parseFloat(data[0].lon)
+            };
+        }
+        return null;
+    }
+
+    // 🔄 Loop alerts
+    for (let a of alerts) {
+
+        if (!a.location || a.location === "Pending") continue;
+
+        try {
+            let lat, lng;
+
+            // ✅ CASE 1: Google Maps link
+            if (a.location.includes("q=")) {
+                const coords = a.location.split("q=")[1].split(",");
+                lat = parseFloat(coords[0]);
+                lng = parseFloat(coords[1]);
+            }
+
+            // ✅ CASE 2: TEXT LOCATION
+            else {
+                const geo = await geocode(a.location);
+                if (!geo) continue;
+
+                lat = geo.lat;
+                lng = geo.lon;
+            }
+
+            // 📍 Create marker
+            const marker = L.marker([lat, lng], {
+                icon: getIcon(iconColors[a.category] || "blue")
+            });
+
+            // 🧠 Popup info
+            marker.bindPopup(`
+                <b>Issue:</b> ${a.message}<br>
+                <b>Category:</b> ${a.category}<br>
+                <b>Status:</b> ${a.status}<br>
+                <b>Date:</b> ${a.date}
+            `);
+
+            markers.addLayer(marker);
+
+        } catch (err) {
+            console.log("❌ Error:", a.location);
+        }
+    }
+
+    console.log("📍 Markers added:", markers.getLayers().length);
+
+    map.addLayer(markers);
+}
+
+loadMap();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Youth For Seva - Volunteer Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+        }
+
+        header {
+            text-align: center;
+            padding: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .column {
+            min-width: 280px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .column h3 {
+            text-align: center;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .issue {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 8px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 14px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 150px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            margin-top: 12px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #28a745, #218838);
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .empty {
+            text-align: center;
+            color: white;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    🤝 Youth For Seva - Volunteer Dashboard
+</header>
+
+<div class="container">
+
+    {% set categories = {
+        "🚧 Road": road,
+        "💡 Electricity": electricity,
+        "🔥 Fire": fire,
+        "🚰 Drainage": drainage,
+        "🗑️ Garbage": garbage
+    } %}
+
+    {% for title, items in categories.items() %}
+    <div class="column">
+        <h3>{{ title }}</h3>
+
+        {% if items|length > 0 %}
+
+            {% for a in items %}
+            <div class="card">
+
+                <div class="issue">📝 {{ a.message }}</div>
+
+                {% if a.location %}
+
+                        <a href="{{ a.location }}" target="_blank" class="map-link">
+                            📍 Open in Maps
+                        </a>
+
+                        <iframe 
+                            src="https://maps.google.com/maps?q={{ a.location }}&output=embed">
+                        </iframe>
+
+                {% else %}
+                        <p class="empty">📍 Location not available</p>
+                    {% endif %}
+
+                {% if a.status != "resolved" %}
+                    <button class="btn" onclick="markResolved('{{ a.id }}')">
+                        ✅ Resolve
+                    </button>
+                {% else %}
+                    <p style="color: green; font-weight: bold;">✔ Resolved</p>
+                {% endif %}
+
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <p class="empty">No issues 🎉</p>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<script>
+function markResolved(id) {
+    fetch('/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ id: id })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("✅ Marked as resolved");
+        location.reload();
+    })
+    .catch(err => {
+        alert("❌ Error");
+    });
+}
+</script>
+
+</body>
+</html>

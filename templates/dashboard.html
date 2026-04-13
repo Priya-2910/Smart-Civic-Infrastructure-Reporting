@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ category }} Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.03);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .id {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .priority {
+            padding: 5px 10px;
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .low { background: #28a745; }
+        .medium { background: #ffc107; color: black; }
+        .high { background: #dc3545; }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending { color: #dc3545; }
+        .resolved { color: #28a745; }
+
+        .info {
+            margin: 8px 0;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+        }
+
+        .resolve-btn {
+            background: linear-gradient(45deg, #28a745, #218838);
+        }
+
+        .resolve-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .describe-btn {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+
+        .describe-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .map-btn {
+            background: linear-gradient(45deg, #ff7e5f, #ff3f34);
+        }
+
+        .map-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .empty {
+            text-align: center;
+            color: white;
+            font-size: 18px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+     {{ category }} Dashboard
+</header>
+
+{% if alerts and alerts|length > 0 %}
+<div class="container">
+
+    {% for alert in alerts %}
+    <div class="card">
+
+        <div class="top">
+            <div class="id">ID: {{ alert.id }}</div>
+            <div class="priority {{ alert.priority }}">
+                {{ alert.priority }}
+            </div>
+        </div>
+
+        <div class="info"><strong>📅 Date:</strong> {{ alert.date }}</div>
+        <div class="info"><strong>📝 Issue:</strong> {{ alert.message }}</div>
+
+        <div class="info">
+            <strong>📞 Phone:</strong> {{ alert.phone.replace('@c.us', '') }}
+        </div>
+
+        <div class="info">
+            <strong>📍 Location:</strong>
+            {% if alert.location and "http" in alert.location %}
+                <a href="{{ alert.location }}" target="_blank">Open Map</a>
+            {% elif alert.location %}
+                {{ alert.location }}
+            {% else %}
+                Not Provided
+            {% endif %}
+        </div>
+
+        <div class="info">
+            <strong>Status:</strong>
+            <span class="status {{ alert.status }}">
+                {{ alert.status }}
+            </span>
+        </div>
+
+        <div class="actions">
+
+            {% if alert.status == "pending" %}
+            <button class="resolve-btn" onclick="updateStatus('{{ alert.id }}')">
+                Resolve
+            </button>
+            {% elif alert.status == "resolved" %}
+            ✔ Done
+
+            {% elif alert.status == "volunteer" %}
+            <span style="color: orange; font-weight: bold;">⏳ Volunteer Assigned</span>
+
+            {% endif %}
+            <button class="describe-btn"
+                onclick="showFullMessage(`{{ alert.full_message }}`)">
+                Describe
+            </button>
+
+            {% if alert.location %}
+            <button class="map-btn"
+                onclick="openMap(`{{ alert.location }}`)">
+                View Map
+            </button>
+            {% endif %}
+
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+{% else %}
+<div class="empty">No reports available 🚫</div>
+{% endif %}
+
+<script>
+async function updateStatus(id){
+    try {
+        const res = await fetch('/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id: id })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "updated") {
+            alert("✅ Marked as resolved");
+            location.reload();
+        } else {
+            alert("⚠️ Failed to update");
+        }
+
+    } catch (err) {
+        console.log(err);
+        alert("❌ Error updating status");
+    }
+}
+
+function showFullMessage(original){
+    alert("📝 User Message:\n" + original);
+}
+
+function openMap(location){
+    if(location.includes("http")){
+        window.open(location, "_blank");
+    } else {
+        window.open("https://www.google.com/maps/search/" + location, "_blank");
+    }
+}
+</script>
+
+</body>
+</html>

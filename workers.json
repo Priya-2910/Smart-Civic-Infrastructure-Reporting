@@ -1,0 +1,32 @@
+[
+    {
+      "worker_name": "Sarvesh",
+      "worker_number": "919445020138@c.us",
+      "department": "fire"
+    },
+    {
+      "worker_name": "Somila",
+      "worker_number": "919940223016@c.us",
+      "department": "drainage"
+    },
+    {
+      "worker_name": "Bhuvana",
+      "worker_number": "919962225279@c.us",
+      "department": "road"
+    },
+    {
+      "worker_name": "Sharmilee",
+      "worker_number": "919094055535@c.us",
+      "department": "electricity"
+    },
+     {
+      "worker_name": "Somila",
+      "worker_number": "919940223016@c.us",
+      "department": "garbage"
+    },
+    {
+      "worker_name": "Amama",
+      "worker_number": "919840664342@c.us",
+      "department": "ambulance"
+    }
+    ]
